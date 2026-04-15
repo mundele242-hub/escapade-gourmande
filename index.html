@@ -1,5 +1,4 @@
 <!DOCTYPE html>
-
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
@@ -138,7 +137,6 @@ select option { background:#fff; color:var(--text); }
 <main>
 
 <!-- ACHATS -->
-
 <section id="tab-achats" class="section active">
   <div class="section-title">Mes dépenses</div>
   <div class="card">
@@ -186,7 +184,6 @@ select option { background:#fff; color:var(--text); }
 </section>
 
 <!-- RECETTES -->
-
 <section id="tab-recettes" class="section">
   <div class="section-title">Mes recettes</div>
   <div class="stat-grid">
@@ -211,7 +208,6 @@ select option { background:#fff; color:var(--text); }
 </section>
 
 <!-- ANALYSE -->
-
 <section id="tab-analyse" class="section">
   <div class="month-nav">
     <button class="month-nav-btn" onclick="changeMonth(-1)">‹</button>
@@ -243,7 +239,6 @@ select option { background:#fff; color:var(--text); }
 </section>
 
 <!-- RECAP -->
-
 <section id="tab-recap" class="section">
   <div class="section-title">Récapitulatifs</div>
   <div class="recap-tabs">
@@ -281,7 +276,6 @@ select option { background:#fff; color:var(--text); }
 </section>
 
 <!-- CONFIG -->
-
 <section id="tab-config" class="section">
   <div class="section-title">Configuration</div>
   <div class="card">
@@ -655,7 +649,6 @@ function exportPDF(view){
   const ach=data.achats.filter(a=>a.date.startsWith(prefix)).sort((a,b)=>a.date.localeCompare(b.date));
   const c=calcMonth(y,m);
   const html=`<!DOCTYPE html><html><head><meta charset="UTF-8"><style>body{font-family:Georgia,serif;padding:30px;color:#1a1208;max-width:700px;margin:0 auto}h1{font-size:24px;color:#ff6b2b;border-bottom:3px solid #ff6b2b;padding-bottom:10px}h2{font-size:16px;color:#4a3820;margin-top:24px}table{width:100%;border-collapse:collapse;margin-top:10px}th{background:#ff6b2b;color:white;padding:8px 10px;text-align:left;font-size:12px}td{padding:7px 10px;border-bottom:1px solid #f0dfc0;font-size:13px}tr:nth-child(even) td{background:#fef3e2}.tr td{font-weight:bold;background:#fff5ee;color:#ff6b2b}.marge{background:#eafaf2;padding:16px;border-radius:8px;margin-top:20px;border:2px solid #2daa6b}.marge h2{color:#2daa6b;margin-top:0}.big{font-size:28px;font-weight:bold;color:#2daa6b}@media print{body{padding:10px}}</style></head><body>
-
   <h1>🥞 L'Escapade Gourmande</h1><p style="color:#9e8060">Récapitulatif — ${lbl}</p>
   <h2>💶 Recettes</h2><table><tr><th>Date</th><th>Espèces</th><th>CB</th><th>Fond</th><th>Total</th></tr>
   ${rec.map(r=>`<tr><td>${fmtDateFull(r.date)}</td><td>${r.esp.toFixed(2)} €</td><td>${r.cb.toFixed(2)} €</td><td>${r.fond.toFixed(2)} €</td><td><strong>${r.total.toFixed(2)} €</strong></td></tr>`).join('')}
@@ -675,41 +668,40 @@ function exportPDF(view){
 
 // ===== CONFIG =====
 function applyConfig(){
-document.getElementById(‘cfg-cb’).value=data.config.tauxCB;
-document.getElementById(‘cfg-urssaf’).value=data.config.tauxURSSAF;
-document.getElementById(‘cfg-nom’).value=data.config.nom;
+  document.getElementById('cfg-cb').value=data.config.tauxCB;
+  document.getElementById('cfg-urssaf').value=data.config.tauxURSSAF;
+  document.getElementById('cfg-nom').value=data.config.nom;
 }
 function saveConfig(){
-data.config.tauxCB=parseFloat(document.getElementById(‘cfg-cb’).value)||1.75;
-data.config.tauxURSSAF=parseFloat(document.getElementById(‘cfg-urssaf’).value)||12.3;
-data.config.nom=document.getElementById(‘cfg-nom’).value||“L’Escapade Gourmande”;
-saveLocal();
+  data.config.tauxCB=parseFloat(document.getElementById('cfg-cb').value)||1.75;
+  data.config.tauxURSSAF=parseFloat(document.getElementById('cfg-urssaf').value)||12.3;
+  data.config.nom=document.getElementById('cfg-nom').value||"L'Escapade Gourmande";
+  saveLocal();
 }
-function exportData(){const blob=new Blob([JSON.stringify(data,null,2)],{type:‘application/json’});const url=URL.createObjectURL(blob);const a=document.createElement(‘a’);a.href=url;a.download=‘escapade-gourmande-backup.json’;a.click();}
-function importData(){document.getElementById(‘importInput’).click();}
+function exportData(){const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='escapade-gourmande-backup.json';a.click();}
+function importData(){document.getElementById('importInput').click();}
 function handleImport(e){
-const file=e.target.files[0];if(!file)return;
-const r=new FileReader();
-r.onload=ev=>{try{data=JSON.parse(ev.target.result);saveLocal();applyConfig();renderAchats();renderRecettes();renderAnalyse();renderRecap();alert(‘✅ Données importées !’);}catch{alert(‘Fichier invalide’);}};
-r.readAsText(file);
+  const file=e.target.files[0];if(!file)return;
+  const r=new FileReader();
+  r.onload=ev=>{try{data=JSON.parse(ev.target.result);saveLocal();applyConfig();renderAchats();renderRecettes();renderAnalyse();renderRecap();alert('✅ Données importées !');}catch{alert('Fichier invalide');}};
+  r.readAsText(file);
 }
 
 // ===== HELPERS =====
-function fmt(v){return v.toFixed(2)+’ €’;}
+function fmt(v){return v.toFixed(2)+' €';}
 function set(id,v){const el=document.getElementById(id);if(el)el.textContent=v;}
-function fmtDate(s){if(!s)return’’;const[y,m,d]=s.split(’-’);return`${d}/${m}/${y}`;}
-function fmtDateFull(s){if(!s)return’’;return new Date(s+‘T12:00:00’).toLocaleDateString(‘fr-FR’,{weekday:‘short’,day:‘numeric’,month:‘short’});}
-function catEmoji(c){return{matières:‘🧀’,gaz:‘🔥’,matériel:‘🔧’,emballage:‘📦’,autre:‘📎’}[c]||‘📎’;}
+function fmtDate(s){if(!s)return'';const[y,m,d]=s.split('-');return`${d}/${m}/${y}`;}
+function fmtDateFull(s){if(!s)return'';return new Date(s+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'});}
+function catEmoji(c){return{matières:'🧀',gaz:'🔥',matériel:'🔧',emballage:'📦',autre:'📎'}[c]||'📎';}
 function getWeekNum(d){
-const date=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));
-const dayNum=date.getUTCDay()||7;
-date.setUTCDate(date.getUTCDate()+4-dayNum);
-const yearStart=new Date(Date.UTC(date.getUTCFullYear(),0,1));
-return Math.ceil((((date-yearStart)/86400000)+1)/7);
+  const date=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));
+  const dayNum=date.getUTCDay()||7;
+  date.setUTCDate(date.getUTCDate()+4-dayNum);
+  const yearStart=new Date(Date.UTC(date.getUTCFullYear(),0,1));
+  return Math.ceil((((date-yearStart)/86400000)+1)/7);
 }
 
 init();
 </script>
-
 </body>
 </html>
