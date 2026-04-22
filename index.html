@@ -27,8 +27,8 @@ html, body { min-height: 100%; background: var(--bg); color: var(--text); font-f
 .sync-dot-hdr.err { background: #ff6b6b; }
 @keyframes pulse { 0%,100%{opacity:1}50%{opacity:.4} }
 @keyframes spin { to{transform:rotate(360deg)} }
-.tabs { display: flex; }
-.tab { flex:1; padding:10px 4px; text-align:center; font-size:11px; font-weight:800; color:rgba(255,255,255,.6); cursor:pointer; border-bottom:3px solid transparent; transition:all .2s; text-transform:uppercase; }
+.tabs { display: flex; overflow-x: auto; }
+.tab { flex-shrink:0; padding:10px 8px; text-align:center; font-size:10px; font-weight:800; color:rgba(255,255,255,.6); cursor:pointer; border-bottom:3px solid transparent; transition:all .2s; text-transform:uppercase; }
 .tab.active { color:#fff; border-bottom-color:var(--amber); }
 main { padding: 14px; max-width: 480px; margin: 0 auto; padding-bottom: 80px; }
 .section { display: none; }
@@ -54,12 +54,6 @@ select option { background:#fff; color:var(--text); }
 .btn-outline:active { background:var(--surface2); }
 .btn-sm { padding:8px 14px; font-size:12px; width:auto; border-radius:10px; }
 .btn-row { display:flex; gap:8px; flex-wrap:wrap; }
-.scan-options { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
-.scan-btn { border:1.5px dashed var(--border); border-radius:14px; padding:18px 10px; text-align:center; cursor:pointer; transition:all .2s; background:var(--surface2); position:relative; overflow:hidden; }
-.scan-btn:active { border-color:var(--orange); background:#fff5f0; }
-.scan-btn input[type=file] { position:absolute; inset:0; opacity:0; cursor:pointer; }
-.scan-btn-icon { font-size:26px; margin-bottom:6px; }
-.scan-btn-text { font-size:12px; color:var(--muted); font-weight:700; }
 .entry-list { display:flex; flex-direction:column; gap:8px; }
 .entry-item { background:var(--surface2); border:1.5px solid var(--border); border-radius:14px; padding:12px 14px; display:flex; align-items:center; gap:8px; }
 .entry-left { flex:1; min-width:0; }
@@ -73,11 +67,6 @@ select option { background:#fff; color:var(--text); }
 .breakdown-row:last-child{border-bottom:none}
 .breakdown-label { font-size:13px; font-weight:600; }
 .breakdown-val { font-family:var(--mono); font-size:13px; }
-.scan-result { background:var(--surface2); border:1.5px solid var(--border); border-radius:14px; padding:14px; margin-bottom:12px; }
-.scan-result-title { font-size:12px; color:var(--orange); font-weight:800; margin-bottom:8px; text-transform:uppercase; letter-spacing:.5px; }
-.scan-item { display:flex; justify-content:space-between; font-size:13px; padding:5px 0; border-bottom:1px solid var(--border); }
-.scan-item:last-child{border-bottom:none}
-.scan-total { display:flex; justify-content:space-between; font-weight:800; font-size:14px; margin-top:8px; padding-top:10px; border-top:2px solid var(--orange); color:var(--orange); }
 .loading { display:flex; align-items:center; justify-content:center; gap:8px; padding:16px; color:var(--muted); font-size:13px; font-weight:600; }
 .spinner { width:18px; height:18px; border:2px solid var(--border); border-top-color:var(--orange); border-radius:50%; animation:spin .7s linear infinite; }
 .settings-row { display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1.5px solid var(--border); gap:12px; }
@@ -113,6 +102,17 @@ select option { background:#fff; color:var(--text); }
 .sync-status-left{display:flex;align-items:center;gap:8px;font-weight:700}
 .sync-mini-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
 .sync-mini-dot.ok{background:var(--green)} .sync-mini-dot.err{background:var(--red)} .sync-mini-dot.loading{background:var(--amber);animation:pulse .8s infinite}
+/* FILTRE MOIS */
+.filter-bar{display:flex;gap:8px;margin-bottom:12px;align-items:center}
+.filter-bar select{flex:1}
+/* TRESORERIE */
+.treso-solde{font-family:var(--display);font-size:14px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:16px}
+.treso-total-box{background:linear-gradient(135deg,var(--orange),var(--orange2));border-radius:18px;padding:20px;margin-bottom:12px;box-shadow:0 4px 16px rgba(255,107,43,.3)}
+.treso-total-label{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:rgba(255,255,255,.7);margin-bottom:6px}
+.treso-total-val{font-family:var(--mono);font-size:36px;font-weight:500;color:#fff}
+.treso-fond{background:var(--surface2);border:1.5px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px}
+.treso-fond-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;font-weight:700}
+.treso-fond-val{font-family:var(--mono);font-size:22px;font-weight:500;color:var(--blue)}
 </style>
 </head>
 <body>
@@ -130,6 +130,7 @@ select option { background:#fff; color:var(--text); }
     <div class="tab" onclick="switchTab('recettes')">Recettes</div>
     <div class="tab" onclick="switchTab('analyse')">Analyse</div>
     <div class="tab" onclick="switchTab('recap')">Récap</div>
+    <div class="tab" onclick="switchTab('tresorerie')">Trésorerie</div>
     <div class="tab" onclick="switchTab('config')">Config</div>
   </div>
 </header>
@@ -140,33 +141,13 @@ select option { background:#fff; color:var(--text); }
 <section id="tab-achats" class="section active">
   <div class="section-title">Mes dépenses</div>
   <div class="card">
-    <div class="card-title">📷 Scanner un ticket de caisse</div>
-    <div class="scan-options">
-      <div class="scan-btn">
-        <input type="file" accept="image/*" capture="environment" onchange="handleTicketScan(event)">
-        <div class="scan-btn-icon">📸</div>
-        <div class="scan-btn-text">Prendre<br>une photo</div>
-      </div>
-      <div class="scan-btn">
-        <input type="file" accept="image/*" onchange="handleTicketScan(event)">
-        <div class="scan-btn-icon">🖼️</div>
-        <div class="scan-btn-text">Depuis<br>la galerie</div>
-      </div>
-    </div>
-    <div id="scanLoading" style="display:none" class="loading"><div class="spinner"></div> Claude analyse ton ticket...</div>
-    <div id="scanResult" style="display:none"></div>
-    <div id="scanActions" style="display:none">
-      <button class="btn btn-primary" onclick="confirmScan()">✓ Confirmer et ajouter</button>
-    </div>
-  </div>
-  <div class="card">
-    <div class="card-title">✏️ Saisie manuelle</div>
     <div class="form-row"><label>Description</label><input type="text" id="achDesc" placeholder="ex: Lait, œufs, farine..."></div>
     <div class="form-2col">
       <div class="form-row"><label>Montant (€)</label><input type="number" id="achMontant" placeholder="0.00" step="0.01" min="0"></div>
       <div class="form-row"><label>Catégorie</label>
         <select id="achCat">
           <option value="matières">🧀 Matières 1ères</option>
+          <option value="toppings">🍫 Toppings</option>
           <option value="gaz">🔥 Gaz</option>
           <option value="emballage">📦 Emballage</option>
           <option value="matériel">🔧 Matériel</option>
@@ -179,6 +160,11 @@ select option { background:#fff; color:var(--text); }
   </div>
   <div class="card">
     <div class="card-title">📋 Dernières dépenses</div>
+    <div class="filter-bar">
+      <select id="achFilterMonth" onchange="renderAchats()">
+        <option value="">Tous les mois</option>
+      </select>
+    </div>
     <div id="achatsList"><div class="loading"><div class="spinner"></div> Chargement...</div></div>
   </div>
 </section>
@@ -188,7 +174,6 @@ select option { background:#fff; color:var(--text); }
   <div class="section-title">Mes recettes</div>
   <div class="stat-grid">
     <div class="stat-box"><div class="stat-label">CA Aujourd'hui</div><div class="stat-val orange" id="caJour">— €</div></div>
-    <div class="stat-box"><div class="stat-label">Fond de caisse</div><div class="stat-val blue" id="fondCaisseDisplay">— €</div></div>
   </div>
   <div class="card">
     <div class="card-title">💶 Saisir les recettes du jour</div>
@@ -197,12 +182,16 @@ select option { background:#fff; color:var(--text); }
       <div class="form-row"><label>💵 Espèces (€)</label><input type="number" id="recEsp" placeholder="0.00" step="0.01" min="0" oninput="updateRecTotal()"></div>
       <div class="form-row"><label>💳 CB (€)</label><input type="number" id="recCB" placeholder="0.00" step="0.01" min="0" oninput="updateRecTotal()"></div>
     </div>
-    <div class="form-row"><label>🏦 Fond de caisse fin de journée (€)</label><input type="number" id="recFond" placeholder="0.00" step="0.01" min="0"></div>
     <div class="stat-box" style="margin-bottom:12px"><div class="stat-label">Total CA saisi</div><div class="stat-val orange" id="recTotal">0.00 €</div></div>
     <button class="btn btn-primary" onclick="addRecette()">✓ Enregistrer la journée</button>
   </div>
   <div class="card">
     <div class="card-title">📋 Historique recettes</div>
+    <div class="filter-bar">
+      <select id="recFilterMonth" onchange="renderRecettes()">
+        <option value="">Tous les mois</option>
+      </select>
+    </div>
     <div id="recettesList"><div class="loading"><div class="spinner"></div> Chargement...</div></div>
   </div>
 </section>
@@ -218,7 +207,7 @@ select option { background:#fff; color:var(--text); }
     <div class="stat-box"><div class="stat-label">CA Total</div><div class="stat-val orange" id="a-cabr">0 €</div></div>
     <div class="stat-box"><div class="stat-label">Dont CB</div><div class="stat-val blue" id="a-cacb">0 €</div></div>
     <div class="stat-box"><div class="stat-label">Dépenses</div><div class="stat-val red" id="a-dep">0 €</div></div>
-    <div class="stat-box"><div class="stat-label">Frais CB+URSSAF</div><div class="stat-val" id="a-charges" style="color:var(--amber2)">0 €</div></div>
+    <div class="stat-box"><div class="stat-label">SumUp + URSSAF</div><div class="stat-val" id="a-charges" style="color:var(--amber2)">0 €</div></div>
   </div>
   <div class="marge-card" id="margeCard">
     <div class="marge-title">💰 Marge nette réelle</div>
@@ -275,6 +264,29 @@ select option { background:#fff; color:var(--text); }
   </div>
 </section>
 
+<!-- TRESORERIE -->
+<section id="tab-tresorerie" class="section">
+  <div class="section-title">Trésorerie</div>
+  <div class="card">
+    <div class="treso-solde">Solde actuel</div>
+    <div class="form-row"><label>Date</label><input type="date" id="tresoDate"></div>
+    <div class="form-2col">
+      <div class="form-row"><label>💵 Espèces (€)</label><input type="number" id="tresoEsp" placeholder="0.00" step="0.01" min="0" oninput="updateTresoTotal()"></div>
+      <div class="form-row"><label>📱 SumUp (€)</label><input type="number" id="tresoSumup" placeholder="0.00" step="0.01" min="0" oninput="updateTresoTotal()"></div>
+    </div>
+    <div class="stat-box" style="margin-bottom:12px">
+      <div class="stat-label">Total (Espèces + SumUp)</div>
+      <div class="stat-val orange" id="tresoTotal">0.00 €</div>
+    </div>
+    <div class="form-row"><label>🏦 Fond de caisse (€)</label><input type="number" id="tresoFond" placeholder="0.00" step="0.01" min="0"></div>
+    <button class="btn btn-primary" onclick="addTreso()">✓ Enregistrer</button>
+  </div>
+  <div class="card">
+    <div class="card-title">📋 Historique trésorerie</div>
+    <div id="tresoList"><div class="loading"><div class="spinner"></div> Chargement...</div></div>
+  </div>
+</section>
+
 <!-- CONFIG -->
 <section id="tab-config" class="section">
   <div class="section-title">Configuration</div>
@@ -287,7 +299,7 @@ select option { background:#fff; color:var(--text); }
       </div>
       <button class="btn btn-outline btn-sm" onclick="syncFromSupabase()">🔄 Sync</button>
     </div>
-    <div style="font-size:12px;color:var(--muted);line-height:1.6">Tes données sont sauvegardées automatiquement sur Supabase à chaque ajout. Accessibles depuis n'importe quel appareil.</div>
+    <div style="font-size:12px;color:var(--muted);line-height:1.6">Tes données sont sauvegardées automatiquement sur Supabase à chaque ajout.</div>
   </div>
   <div class="card">
     <div class="card-title">⚙️ Taux & frais</div>
@@ -305,8 +317,8 @@ select option { background:#fff; color:var(--text); }
     </div>
   </div>
   <div class="card">
-    <div class="card-title">💾 Sauvegarde locale (backup)</div>
-    <div class="info-box">En plus de Supabase, exporte un fichier JSON comme double sécurité.</div>
+    <div class="card-title">💾 Sauvegarde locale</div>
+    <div class="info-box"><strong>Exporter</strong> = télécharger une copie de tes données. <strong>Importer</strong> = restaurer depuis une copie exportée.</div>
     <div class="btn-row">
       <button class="btn btn-outline btn-sm" onclick="exportData()">📤 Exporter JSON</button>
       <button class="btn btn-outline btn-sm" onclick="importData()">📥 Importer JSON</button>
@@ -318,20 +330,13 @@ select option { background:#fff; color:var(--text); }
 </main>
 
 <script>
-// ===== SUPABASE =====
 const SUPA_URL = 'https://zngylwkcrcgngczejxdp.supabase.co';
 const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpuZ3lsd2tjcmNnbmdjemVqeGRwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYwOTI0MzAsImV4cCI6MjA5MTY2ODQzMH0.5b8jIYGfAXrsIzX3bQYcjJF1pB1GoAH3bW3AMYdV7xE';
 
 async function sbFetch(path, options = {}) {
   const res = await fetch(SUPA_URL + '/rest/v1/' + path, {
     ...options,
-    headers: {
-      'apikey': SUPA_KEY,
-      'Authorization': 'Bearer ' + SUPA_KEY,
-      'Content-Type': 'application/json',
-      'Prefer': 'return=representation',
-      ...(options.headers || {})
-    }
+    headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=representation', ...(options.headers || {}) }
   });
   if (!res.ok) throw new Error(await res.text());
   const t = await res.text();
@@ -347,22 +352,21 @@ function setSync(status, msg) {
   if(lbl) lbl.textContent = msg || (status==='ok'?'Connecté · données sauvegardées':status==='syncing'?'Synchronisation...':'Erreur connexion');
 }
 
-// ===== STATE =====
-let data = { achats:[], recettes:[], config:{tauxCB:1.75,tauxURSSAF:12.3,nom:"L'Escapade Gourmande"} };
-let pendingScan = null;
+let data = { achats:[], recettes:[], tresorerie:[], config:{tauxCB:1.75,tauxURSSAF:12.3,nom:"L'Escapade Gourmande"} };
 let currentMonth = new Date();
 let recapMonth = new Date();
 let currentRecapView = 'jour';
 
-// ===== INIT =====
 async function init() {
   loadLocal();
   const today = new Date();
   document.getElementById('todayBadge').textContent = today.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'});
   document.getElementById('achDate').value = toDateStr(today);
   document.getElementById('recDate').value = toDateStr(today);
+  document.getElementById('tresoDate').value = toDateStr(today);
   applyConfig();
-  renderAchats(); renderRecettes(); renderAnalyse(); renderRecap();
+  populateMonthFilters();
+  renderAchats(); renderRecettes(); renderAnalyse(); renderRecap(); renderTreso();
   setSync('syncing');
   try {
     await sbFetch('achats?limit=1');
@@ -373,29 +377,46 @@ async function init() {
 }
 
 function toDateStr(d) { return d.toISOString().split('T')[0]; }
-function saveLocal() { localStorage.setItem('escapade_v2', JSON.stringify(data)); }
-function loadLocal() { try { const s=localStorage.getItem('escapade_v2'); if(s) data=JSON.parse(s); } catch(e){} }
+function saveLocal() { localStorage.setItem('escapade_v3', JSON.stringify(data)); }
+function loadLocal() { try { const s=localStorage.getItem('escapade_v3'); if(s) data=JSON.parse(s); } catch(e){} }
+
+function populateMonthFilters() {
+  const months = new Set([
+    ...data.achats.map(a => a.date.slice(0,7)),
+    ...data.recettes.map(r => r.date.slice(0,7))
+  ]);
+  const sorted = [...months].sort().reverse();
+  ['achFilterMonth','recFilterMonth'].forEach(id => {
+    const sel = document.getElementById(id);
+    const val = sel.value;
+    sel.innerHTML = '<option value="">Tous les mois</option>' + sorted.map(m => {
+      const [y,mo] = m.split('-');
+      const label = new Date(y,mo-1,1).toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
+      return `<option value="${m}" ${m===val?'selected':''}>${label}</option>`;
+    }).join('');
+  });
+}
 
 async function syncFromSupabase() {
   setSync('syncing');
   try {
-    const [achats, recettes] = await Promise.all([
+    const [achats, recettes, tresorerie] = await Promise.all([
       sbFetch('achats?order=date.desc'),
-      sbFetch('recettes?order=date.desc')
+      sbFetch('recettes?order=date.desc'),
+      sbFetch('tresorerie?order=date.desc').catch(()=>[])
     ]);
-    data.achats = achats.map(a => ({id:a.id,desc:a.description,montant:parseFloat(a.montant),cat:a.cat,date:a.date,detail:a.detail}));
-    data.recettes = recettes.map(r => ({id:r.id,date:r.date,esp:parseFloat(r.esp),cb:parseFloat(r.cb),fond:parseFloat(r.fond),total:parseFloat(r.total)}));
+    data.achats = achats.map(a => ({id:a.id,desc:a.description,montant:parseFloat(a.montant),cat:a.cat,date:a.date}));
+    data.recettes = recettes.map(r => ({id:r.id,date:r.date,esp:parseFloat(r.esp),cb:parseFloat(r.cb),total:parseFloat(r.total)}));
+    data.tresorerie = tresorerie.map(t => ({id:t.id,date:t.date,esp:parseFloat(t.esp||0),sumup:parseFloat(t.sumup||0),fond:parseFloat(t.fond||0),total:parseFloat(t.total||0)}));
     saveLocal();
     setSync('ok');
-    renderAchats(); renderRecettes(); renderAnalyse(); renderRecap();
-  } catch(e) {
-    setSync('err');
-  }
+    populateMonthFilters();
+    renderAchats(); renderRecettes(); renderAnalyse(); renderRecap(); renderTreso();
+  } catch(e) { setSync('err'); }
 }
 
-// ===== TABS =====
 function switchTab(t) {
-  const names=['achats','recettes','analyse','recap','config'];
+  const names=['achats','recettes','analyse','recap','tresorerie','config'];
   document.querySelectorAll('.tab').forEach((el,i)=>el.classList.toggle('active',names[i]===t));
   document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
   document.getElementById('tab-'+t).classList.add('active');
@@ -403,62 +424,7 @@ function switchTab(t) {
   if(t==='recap') renderRecap();
 }
 
-// ===== SCAN =====
-async function handleTicketScan(e) {
-  const file = e.target.files[0]; if(!file) return;
-  const reader = new FileReader();
-  reader.onload = async (ev) => {
-    const b64 = ev.target.result.split(',')[1];
-    const mtype = file.type || 'image/jpeg';
-    document.getElementById('scanLoading').style.display='flex';
-    document.getElementById('scanResult').style.display='none';
-    document.getElementById('scanActions').style.display='none';
-    try {
-      const resp = await fetch('https://api.anthropic.com/v1/messages',{
-        method:'POST', headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({
-          model:'claude-sonnet-4-20250514', max_tokens:1000,
-          messages:[{role:'user',content:[
-            {type:'image',source:{type:'base64',media_type:mtype,data:b64}},
-            {type:'text',text:`Analyse ce ticket de caisse d'un food truck crêpier parisien. Retourne UNIQUEMENT un JSON valide sans backticks: {"magasin":"NomMagasin","date":"YYYY-MM-DD ou null","categorie":"matières ou gaz ou emballage ou matériel ou autre","items":[{"nom":"produit","prix":0.00}],"total":0.00}. Catégorie: alimentaire->matières, gaz/propane->gaz, sac/barquette->emballage, sinon matériel ou autre.`}
-          ]}]
-        })
-      });
-      const d = await resp.json();
-      let text = d.content.map(i=>i.text||'').join('').replace(/```json|```/g,'').trim();
-      pendingScan = JSON.parse(text);
-      showScanResult(pendingScan);
-    } catch(err) {
-      document.getElementById('scanResult').innerHTML=`<div style="color:var(--red);font-size:13px;padding:8px;font-weight:600">Erreur de lecture. Réessaie ou saisis manuellement.</div>`;
-      document.getElementById('scanResult').style.display='block';
-    }
-    document.getElementById('scanLoading').style.display='none';
-  };
-  reader.readAsDataURL(file); e.target.value='';
-}
-
-function showScanResult(p) {
-  let html=`<div class="scan-result"><div class="scan-result-title">🧾 ${p.magasin||'Ticket'} ${p.date?'— '+fmtDate(p.date):''} · ${catEmoji(p.categorie)} ${p.categorie||'matières'}</div>`;
-  (p.items||[]).forEach(it=>{ html+=`<div class="scan-item"><span>${it.nom}</span><span style="font-family:var(--mono)">${it.prix.toFixed(2)} €</span></div>`; });
-  html+=`<div class="scan-total"><span>TOTAL</span><span>${(p.total||0).toFixed(2)} €</span></div></div>`;
-  document.getElementById('scanResult').innerHTML=html;
-  document.getElementById('scanResult').style.display='block';
-  document.getElementById('scanActions').style.display='block';
-}
-
-async function confirmScan() {
-  if(!pendingScan) return;
-  const achat={id:Date.now(),desc:(pendingScan.magasin||'Ticket')+' (scan)',montant:parseFloat(pendingScan.total)||0,cat:pendingScan.categorie||'matières',date:pendingScan.date||toDateStr(new Date()),detail:pendingScan.items};
-  data.achats.unshift(achat); saveLocal(); renderAchats();
-  setSync('syncing');
-  try { await sbFetch('achats',{method:'POST',body:JSON.stringify({id:achat.id,description:achat.desc,montant:achat.montant,cat:achat.cat,date:achat.date,detail:achat.detail||null})}); setSync('ok'); } catch(e){setSync('err');}
-  pendingScan=null;
-  document.getElementById('scanResult').style.display='none';
-  document.getElementById('scanActions').style.display='none';
-  alert('✅ Ticket ajouté et sauvegardé !');
-}
-
-// ===== ACHATS =====
+// ACHATS
 async function addAchat() {
   const desc=document.getElementById('achDesc').value.trim();
   const montant=parseFloat(document.getElementById('achMontant').value);
@@ -466,7 +432,7 @@ async function addAchat() {
   const date=document.getElementById('achDate').value;
   if(!desc||!montant||!date){alert('Remplis tous les champs !');return;}
   const achat={id:Date.now(),desc,montant,cat,date};
-  data.achats.unshift(achat); saveLocal(); renderAchats();
+  data.achats.unshift(achat); saveLocal(); populateMonthFilters(); renderAchats(); renderAnalyse();
   setSync('syncing');
   try { await sbFetch('achats',{method:'POST',body:JSON.stringify({id:achat.id,description:achat.desc,montant:achat.montant,cat:achat.cat,date:achat.date})}); setSync('ok'); } catch(e){setSync('err');}
   document.getElementById('achDesc').value=''; document.getElementById('achMontant').value='';
@@ -480,13 +446,15 @@ async function deleteAchat(id) {
 
 function renderAchats() {
   const list=document.getElementById('achatsList');
-  const recent=[...data.achats].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,20);
-  if(!recent.length){list.innerHTML='<div class="empty"><div class="empty-icon">🧾</div>Aucune dépense enregistrée</div>';return;}
-  list.innerHTML='<div class="entry-list">'+recent.map(a=>`<div class="entry-item"><div class="entry-left"><div class="entry-name">${a.desc}</div><div class="entry-meta">${fmtDate(a.date)} · ${catEmoji(a.cat)} ${a.cat}</div></div><div class="entry-amount expense">-${a.montant.toFixed(2)} €</div><button class="del-btn" data-id="${a.id}" data-type="achat">×</button></div>`).join('')+'</div>';
-  list.querySelectorAll('[data-type="achat"]').forEach(btn => btn.addEventListener('click', () => deleteAchat(parseInt(btn.dataset.id))));
+  const filterMonth=document.getElementById('achFilterMonth')?.value||'';
+  let items=[...data.achats].sort((a,b)=>b.date.localeCompare(a.date));
+  if(filterMonth) items=items.filter(a=>a.date.startsWith(filterMonth));
+  if(!items.length){list.innerHTML='<div class="empty"><div class="empty-icon">🧾</div>Aucune dépense</div>';return;}
+  list.innerHTML='<div class="entry-list">'+items.map(a=>`<div class="entry-item"><div class="entry-left"><div class="entry-name">${a.desc}</div><div class="entry-meta">${fmtDate(a.date)} · ${catEmoji(a.cat)} ${a.cat}</div></div><div class="entry-amount expense">-${a.montant.toFixed(2)} €</div><button class="del-btn" data-id="${a.id}" data-type="achat">×</button></div>`).join('')+'</div>';
+  list.querySelectorAll('[data-type="achat"]').forEach(btn=>btn.addEventListener('click',()=>deleteAchat(parseInt(btn.dataset.id))));
 }
 
-// ===== RECETTES =====
+// RECETTES
 function updateRecTotal() {
   const esp=parseFloat(document.getElementById('recEsp').value)||0;
   const cb=parseFloat(document.getElementById('recCB').value)||0;
@@ -497,19 +465,17 @@ async function addRecette() {
   const date=document.getElementById('recDate').value;
   const esp=parseFloat(document.getElementById('recEsp').value)||0;
   const cb=parseFloat(document.getElementById('recCB').value)||0;
-  const fond=parseFloat(document.getElementById('recFond').value)||0;
   if(!date||(!esp&&!cb)){alert('Remplis la date et au moins un montant !');return;}
   data.recettes=data.recettes.filter(r=>r.date!==date);
-  const rec={id:Date.now(),date,esp,cb,fond,total:esp+cb};
-  data.recettes.unshift(rec); saveLocal(); renderRecettes(); renderAnalyse();
+  const rec={id:Date.now(),date,esp,cb,total:esp+cb};
+  data.recettes.unshift(rec); saveLocal(); populateMonthFilters(); renderRecettes(); renderAnalyse();
   document.getElementById('caJour').textContent=(esp+cb).toFixed(2)+' €';
-  document.getElementById('fondCaisseDisplay').textContent=fond.toFixed(2)+' €';
   document.getElementById('recEsp').value=''; document.getElementById('recCB').value='';
-  document.getElementById('recFond').value=''; document.getElementById('recTotal').textContent='0.00 €';
+  document.getElementById('recTotal').textContent='0.00 €';
   setSync('syncing');
   try {
     try { await sbFetch('recettes?date=eq.'+date,{method:'DELETE'}); } catch(e){}
-    await sbFetch('recettes',{method:'POST',body:JSON.stringify({id:rec.id,date:rec.date,esp:rec.esp,cb:rec.cb,fond:rec.fond,total:rec.total})});
+    await sbFetch('recettes',{method:'POST',body:JSON.stringify({id:rec.id,date:rec.date,esp:rec.esp,cb:rec.cb,fond:0,total:rec.total})});
     setSync('ok');
   } catch(e){setSync('err');}
 }
@@ -522,13 +488,57 @@ async function deleteRecette(id) {
 
 function renderRecettes() {
   const list=document.getElementById('recettesList');
-  const recent=[...data.recettes].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,20);
-  if(!recent.length){list.innerHTML='<div class="empty"><div class="empty-icon">💶</div>Aucune recette enregistrée</div>';return;}
-  list.innerHTML='<div class="entry-list">'+recent.map(r=>`<div class="entry-item"><div class="entry-left"><div class="entry-name">${fmtDate(r.date)}</div><div class="entry-meta">💵 ${r.esp.toFixed(2)}€ · 💳 ${r.cb.toFixed(2)}€ · 🏦 ${r.fond.toFixed(2)}€ fond</div></div><div class="entry-amount income">+${r.total.toFixed(2)} €</div><button class="del-btn" data-id="${r.id}" data-type="recette">×</button></div>`).join('')+'</div>';
-  list.querySelectorAll('[data-type="recette"]').forEach(btn => btn.addEventListener('click', () => deleteRecette(parseInt(btn.dataset.id))));
+  const filterMonth=document.getElementById('recFilterMonth')?.value||'';
+  let items=[...data.recettes].sort((a,b)=>b.date.localeCompare(a.date));
+  if(filterMonth) items=items.filter(r=>r.date.startsWith(filterMonth));
+  if(!items.length){list.innerHTML='<div class="empty"><div class="empty-icon">💶</div>Aucune recette</div>';return;}
+  list.innerHTML='<div class="entry-list">'+items.map(r=>`<div class="entry-item"><div class="entry-left"><div class="entry-name">${fmtDate(r.date)}</div><div class="entry-meta">💵 ${r.esp.toFixed(2)}€ · 💳 ${r.cb.toFixed(2)}€</div></div><div class="entry-amount income">+${r.total.toFixed(2)} €</div><button class="del-btn" data-id="${r.id}" data-type="recette">×</button></div>`).join('')+'</div>';
+  list.querySelectorAll('[data-type="recette"]').forEach(btn=>btn.addEventListener('click',()=>deleteRecette(parseInt(btn.dataset.id))));
 }
 
-// ===== ANALYSE =====
+// TRESORERIE
+function updateTresoTotal() {
+  const esp=parseFloat(document.getElementById('tresoEsp').value)||0;
+  const sumup=parseFloat(document.getElementById('tresoSumup').value)||0;
+  document.getElementById('tresoTotal').textContent=(esp+sumup).toFixed(2)+' €';
+}
+
+async function addTreso() {
+  const date=document.getElementById('tresoDate').value;
+  const esp=parseFloat(document.getElementById('tresoEsp').value)||0;
+  const sumup=parseFloat(document.getElementById('tresoSumup').value)||0;
+  const fond=parseFloat(document.getElementById('tresoFond').value)||0;
+  if(!date){alert('Remplis la date !');return;}
+  const entry={id:Date.now(),date,esp,sumup,fond,total:esp+sumup};
+  data.tresorerie=data.tresorerie.filter(t=>t.date!==date);
+  data.tresorerie.unshift(entry); saveLocal(); renderTreso();
+  setSync('syncing');
+  try {
+    try { await sbFetch('tresorerie?date=eq.'+date,{method:'DELETE'}); } catch(e){}
+    await sbFetch('tresorerie',{method:'POST',body:JSON.stringify({id:entry.id,date:entry.date,esp:entry.esp,sumup:entry.sumup,fond:entry.fond,total:entry.total})});
+    setSync('ok');
+  } catch(e){ setSync('err'); }
+  document.getElementById('tresoEsp').value='';
+  document.getElementById('tresoSumup').value='';
+  document.getElementById('tresoFond').value='';
+  document.getElementById('tresoTotal').textContent='0.00 €';
+}
+
+async function deleteTreso(id) {
+  if(!confirm('Supprimer cette entrée ?')) return;
+  data.tresorerie=data.tresorerie.filter(t=>t.id!==id); saveLocal(); renderTreso();
+  try { await sbFetch('tresorerie?id=eq.'+id,{method:'DELETE'}); setSync('ok'); } catch(e){setSync('err');}
+}
+
+function renderTreso() {
+  const list=document.getElementById('tresoList');
+  const items=[...data.tresorerie].sort((a,b)=>b.date.localeCompare(a.date));
+  if(!items.length){list.innerHTML='<div class="empty"><div class="empty-icon">💰</div>Aucune entrée</div>';return;}
+  list.innerHTML='<div class="entry-list">'+items.map(t=>`<div class="entry-item"><div class="entry-left"><div class="entry-name">${fmtDateFull(t.date)}</div><div class="entry-meta">💵 ${t.esp.toFixed(2)}€ · 📱 ${t.sumup.toFixed(2)}€ · 🏦 Fond: ${t.fond.toFixed(2)}€</div></div><div class="entry-amount income">${t.total.toFixed(2)} €</div><button class="del-btn" data-id="${t.id}" data-type="treso">×</button></div>`).join('')+'</div>';
+  list.querySelectorAll('[data-type="treso"]').forEach(btn=>btn.addEventListener('click',()=>deleteTreso(parseInt(btn.dataset.id))));
+}
+
+// ANALYSE
 function changeMonth(dir){currentMonth=new Date(currentMonth.getFullYear(),currentMonth.getMonth()+dir,1);renderAnalyse();}
 
 function calcMonth(y,m) {
@@ -557,7 +567,7 @@ function renderAnalyse() {
   set('b-marge',c.marge.toFixed(2)+' €');
   document.getElementById('b-marge').style.color=c.marge>=0?'var(--green)':'var(--red)';
   set('b-tauxCB',data.config.tauxCB);set('b-tauxURSSAF',data.config.tauxURSSAF);
-  // Weeks
+
   const weeks={};
   c.rec.forEach(r=>{const wk=getWeekNum(new Date(r.date));if(!weeks[wk])weeks[wk]={ca:0,dep:0,cb:0};weeks[wk].ca+=r.total;weeks[wk].cb+=r.cb;});
   c.ach.forEach(a=>{const wk=getWeekNum(new Date(a.date));if(!weeks[wk])weeks[wk]={ca:0,dep:0,cb:0};weeks[wk].dep+=a.montant;});
@@ -567,17 +577,21 @@ function renderAnalyse() {
     const w=weeks[wk];const net=w.ca-w.dep-w.cb*(data.config.tauxCB+data.config.tauxURSSAF)/100;
     return `<div class="breakdown-row"><div class="breakdown-label">Semaine ${wk}</div><div style="text-align:right"><div style="font-family:var(--mono);font-size:12px;color:var(--green)">CA +${w.ca.toFixed(0)}€</div><div style="font-family:var(--mono);font-size:11px;color:var(--muted)">Dép. -${w.dep.toFixed(0)}€ · Net ≈${net.toFixed(0)}€</div></div></div>`;
   }).join(''):'<div class="empty">Pas de données</div>';
-  // Cats
+
   const cats={};
   c.ach.forEach(a=>{cats[a.cat]=(cats[a.cat]||0)+a.montant;});
   const catEl=document.getElementById('catBreakdown');
   const catKeys=Object.keys(cats).sort((a,b)=>cats[b]-cats[a]);
-  const colors={matières:'var(--orange)',gaz:'#ff8c42',emballage:'var(--blue)',matériel:'var(--purple)',autre:'var(--muted)'};
+  const colors={matières:'var(--orange)',toppings:'#e91e8c',gaz:'#ff8c42',emballage:'var(--blue)',matériel:'var(--purple)',autre:'var(--muted)'};
   const maxCat=catKeys.length?Math.max(...Object.values(cats)):1;
-  catEl.innerHTML=catKeys.length?catKeys.map(c=>`<div class="progress-wrap"><div class="progress-label"><span>${catEmoji(c)} ${c}</span><span style="font-family:var(--mono)">${cats[c].toFixed(2)} €</span></div><div class="progress-bar"><div class="progress-fill" style="width:${(cats[c]/maxCat*100).toFixed(0)}%;background:${colors[c]||'var(--orange)'}"></div></div></div>`).join(''):'<div class="empty">Aucune dépense</div>';
+  const totalDep=Object.values(cats).reduce((s,v)=>s+v,0);
+  catEl.innerHTML=catKeys.length?catKeys.map(c=>{
+    const pct=totalDep>0?(cats[c]/totalDep*100).toFixed(0):0;
+    return `<div class="progress-wrap"><div class="progress-label"><span>${catEmoji(c)} ${c}</span><span style="font-family:var(--mono)">${cats[c].toFixed(2)} € <span style="color:var(--muted);font-size:10px">(${pct}%)</span></span></div><div class="progress-bar"><div class="progress-fill" style="width:${(cats[c]/maxCat*100).toFixed(0)}%;background:${colors[c]||'var(--orange)'}"></div></div></div>`;
+  }).join(''):'<div class="empty">Aucune dépense</div>';
 }
 
-// ===== RECAP =====
+// RECAP
 function switchRecap(view){
   currentRecapView=view;
   document.querySelectorAll('.recap-tab').forEach((el,i)=>el.classList.toggle('active',['jour','semaine','mois','annee'][i]===view));
@@ -601,10 +615,19 @@ function renderRecap(){
     if(!allDates.length){el.innerHTML='<div class="empty"><div class="empty-icon">📅</div>Aucune donnée ce mois</div>';return;}
     el.innerHTML=allDates.map(date=>{
       const dr=rec.filter(r=>r.date===date),da=ach.filter(a=>a.date===date);
-      const ca=dr.reduce((s,r)=>s+r.total,0),dep=da.reduce((s,a)=>s+a.montant,0);
-      return `<div class="day-row"><div class="day-row-header"><div class="day-row-date">${fmtDateFull(date)}</div><div class="day-row-total">${ca>0?'+'+ca.toFixed(2)+' €':'—'}</div></div><div class="day-row-detail">${dr.length?`💵 ${dr[0].esp.toFixed(2)}€ · 💳 ${dr[0].cb.toFixed(2)}€`:''}${da.length?` · 🛒 -${dep.toFixed(2)}€`:''}</div></div>`;
+      const ca=dr.reduce((s,r)=>s+r.total,0);
+      const dep=da.reduce((s,a)=>s+a.montant,0);
+      const cb=dr.reduce((s,r)=>s+r.cb,0);
+      const charges=cb*(data.config.tauxCB+data.config.tauxURSSAF)/100;
+      const marge=ca-dep-charges;
+      return `<div class="day-row">
+        <div class="day-row-header"><div class="day-row-date">${fmtDateFull(date)}</div><div class="day-row-total">${ca>0?'+'+ca.toFixed(2)+' €':'—'}</div></div>
+        <div class="day-row-detail">${dr.length?`💵 ${dr[0].esp.toFixed(2)}€ · 💳 ${dr[0].cb.toFixed(2)}€`:''}${da.length?` · 🛒 -${dep.toFixed(2)}€`:''}</div>
+        ${(ca>0||dep>0)?`<div style="font-family:var(--mono);font-size:11px;margin-top:4px;color:${marge>=0?'var(--green)':'var(--red)'}">Marge ≈ ${marge.toFixed(2)} €</div>`:''}
+      </div>`;
     }).join('');
   }
+
   if(currentRecapView==='semaine'){
     const weeks={};
     rec.forEach(r=>{const wk=getWeekNum(new Date(r.date));if(!weeks[wk])weeks[wk]={ca:0,esp:0,cb:0,dep:0,nbJ:new Set()};weeks[wk].ca+=r.total;weeks[wk].esp+=r.esp;weeks[wk].cb+=r.cb;weeks[wk].nbJ.add(r.date);});
@@ -614,9 +637,17 @@ function renderRecap(){
     if(!wkKeys.length){el.innerHTML='<div class="empty">Aucune donnée</div>';return;}
     el.innerHTML=wkKeys.map(wk=>{
       const w=weeks[wk];const charges=w.cb*(data.config.tauxCB+data.config.tauxURSSAF)/100;const net=w.ca-w.dep-charges;
-      return `<div class="card" style="margin-bottom:10px"><div class="card-title">Semaine ${wk} · ${w.nbJ.size} jour(s)</div><div class="breakdown-row"><div class="breakdown-label">CA Total</div><div class="breakdown-val" style="color:var(--orange)">${w.ca.toFixed(2)} €</div></div><div class="breakdown-row"><div class="breakdown-label">Espèces</div><div class="breakdown-val">${w.esp.toFixed(2)} €</div></div><div class="breakdown-row"><div class="breakdown-label">CB</div><div class="breakdown-val">${w.cb.toFixed(2)} €</div></div><div class="breakdown-row"><div class="breakdown-label">Dépenses</div><div class="breakdown-val" style="color:var(--red)">-${w.dep.toFixed(2)} €</div></div><div class="breakdown-row"><div class="breakdown-label">Charges (CB)</div><div class="breakdown-val" style="color:var(--red)">-${charges.toFixed(2)} €</div></div><div class="breakdown-row" style="font-weight:800"><div class="breakdown-label">Net estimé</div><div class="breakdown-val" style="color:${net>=0?'var(--green)':'var(--red)'}">${net.toFixed(2)} €</div></div></div>`;
+      return `<div class="card" style="margin-bottom:10px"><div class="card-title">Semaine ${wk} · ${w.nbJ.size} jour(s)</div>
+        <div class="breakdown-row"><div class="breakdown-label">CA Total</div><div class="breakdown-val" style="color:var(--orange)">${w.ca.toFixed(2)} €</div></div>
+        <div class="breakdown-row"><div class="breakdown-label">Espèces</div><div class="breakdown-val">${w.esp.toFixed(2)} €</div></div>
+        <div class="breakdown-row"><div class="breakdown-label">CB</div><div class="breakdown-val">${w.cb.toFixed(2)} €</div></div>
+        <div class="breakdown-row"><div class="breakdown-label">Dépenses</div><div class="breakdown-val" style="color:var(--red)">-${w.dep.toFixed(2)} €</div></div>
+        <div class="breakdown-row"><div class="breakdown-label">SumUp + URSSAF</div><div class="breakdown-val" style="color:var(--red)">-${charges.toFixed(2)} €</div></div>
+        <div class="breakdown-row" style="font-weight:800"><div class="breakdown-label">Net estimé</div><div class="breakdown-val" style="color:${net>=0?'var(--green)':'var(--red)'}">${net.toFixed(2)} €</div></div>
+      </div>`;
     }).join('');
   }
+
   if(currentRecapView==='mois'){
     const el=document.getElementById('recap-mois-content');
     const now=new Date();const months=[];
@@ -624,9 +655,15 @@ function renderRecap(){
     el.innerHTML=months.reverse().map(({y,m})=>{
       const c=calcMonth(y,m);if(!c.rec.length&&!c.ach.length)return'';
       const label=new Date(y,m,1).toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
-      return `<div class="card" style="margin-bottom:10px"><div class="card-title">${label}</div><div class="breakdown-row"><div class="breakdown-label">CA Total</div><div class="breakdown-val" style="color:var(--orange)">${c.caBrut.toFixed(2)} €</div></div><div class="breakdown-row"><div class="breakdown-label">Dépenses</div><div class="breakdown-val" style="color:var(--red)">-${c.depenses.toFixed(2)} €</div></div><div class="breakdown-row"><div class="breakdown-label">Charges</div><div class="breakdown-val" style="color:var(--red)">-${(c.fraisCB+c.urssaf).toFixed(2)} €</div></div><div class="breakdown-row" style="font-weight:800"><div class="breakdown-label">Marge nette</div><div class="breakdown-val" style="color:${c.marge>=0?'var(--green)':'var(--red)'}">${c.marge.toFixed(2)} €</div></div></div>`;
+      return `<div class="card" style="margin-bottom:10px"><div class="card-title">${label}</div>
+        <div class="breakdown-row"><div class="breakdown-label">CA Total</div><div class="breakdown-val" style="color:var(--orange)">${c.caBrut.toFixed(2)} €</div></div>
+        <div class="breakdown-row"><div class="breakdown-label">Dépenses</div><div class="breakdown-val" style="color:var(--red)">-${c.depenses.toFixed(2)} €</div></div>
+        <div class="breakdown-row"><div class="breakdown-label">SumUp + URSSAF</div><div class="breakdown-val" style="color:var(--red)">-${(c.fraisCB+c.urssaf).toFixed(2)} €</div></div>
+        <div class="breakdown-row" style="font-weight:800"><div class="breakdown-label">Marge nette</div><div class="breakdown-val" style="color:${c.marge>=0?'var(--green)':'var(--red)'}">${c.marge.toFixed(2)} €</div></div>
+      </div>`;
     }).join('')||'<div class="empty">Aucune donnée</div>';
   }
+
   if(currentRecapView==='annee'){
     const el=document.getElementById('recap-annee-content');
     const years=[...new Set([...data.recettes.map(r=>r.date.slice(0,4)),...data.achats.map(a=>a.date.slice(0,4))])].sort().reverse();
@@ -635,12 +672,17 @@ function renderRecap(){
       let caBrut=0,totalCB=0,dep=0;
       for(let mo=0;mo<12;mo++){const c=calcMonth(parseInt(yr),mo);caBrut+=c.caBrut;totalCB+=c.totalCB;dep+=c.depenses;}
       const fraisCB=totalCB*(data.config.tauxCB/100),urssaf=totalCB*(data.config.tauxURSSAF/100),marge=caBrut-dep-fraisCB-urssaf;
-      return `<div class="card" style="margin-bottom:10px"><div class="card-title">Année ${yr}</div><div class="breakdown-row"><div class="breakdown-label">CA Total</div><div class="breakdown-val" style="color:var(--orange)">${caBrut.toFixed(2)} €</div></div><div class="breakdown-row"><div class="breakdown-label">Dépenses</div><div class="breakdown-val" style="color:var(--red)">-${dep.toFixed(2)} €</div></div><div class="breakdown-row"><div class="breakdown-label">SumUp + URSSAF</div><div class="breakdown-val" style="color:var(--red)">-${(fraisCB+urssaf).toFixed(2)} €</div></div><div class="breakdown-row" style="font-weight:800"><div class="breakdown-label">Marge nette</div><div class="breakdown-val" style="color:${marge>=0?'var(--green)':'var(--red)'}">${marge.toFixed(2)} €</div></div></div>`;
+      return `<div class="card" style="margin-bottom:10px"><div class="card-title">Année ${yr}</div>
+        <div class="breakdown-row"><div class="breakdown-label">CA Total</div><div class="breakdown-val" style="color:var(--orange)">${caBrut.toFixed(2)} €</div></div>
+        <div class="breakdown-row"><div class="breakdown-label">Dépenses</div><div class="breakdown-val" style="color:var(--red)">-${dep.toFixed(2)} €</div></div>
+        <div class="breakdown-row"><div class="breakdown-label">SumUp + URSSAF</div><div class="breakdown-val" style="color:var(--red)">-${(fraisCB+urssaf).toFixed(2)} €</div></div>
+        <div class="breakdown-row" style="font-weight:800"><div class="breakdown-label">Marge nette</div><div class="breakdown-val" style="color:${marge>=0?'var(--green)':'var(--red)'}">${marge.toFixed(2)} €</div></div>
+      </div>`;
     }).join('');
   }
 }
 
-// ===== PDF =====
+// PDF
 function exportPDF(view){
   const y=recapMonth.getFullYear(),m=recapMonth.getMonth();
   const lbl=recapMonth.toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
@@ -650,23 +692,24 @@ function exportPDF(view){
   const c=calcMonth(y,m);
   const html=`<!DOCTYPE html><html><head><meta charset="UTF-8"><style>body{font-family:Georgia,serif;padding:30px;color:#1a1208;max-width:700px;margin:0 auto}h1{font-size:24px;color:#ff6b2b;border-bottom:3px solid #ff6b2b;padding-bottom:10px}h2{font-size:16px;color:#4a3820;margin-top:24px}table{width:100%;border-collapse:collapse;margin-top:10px}th{background:#ff6b2b;color:white;padding:8px 10px;text-align:left;font-size:12px}td{padding:7px 10px;border-bottom:1px solid #f0dfc0;font-size:13px}tr:nth-child(even) td{background:#fef3e2}.tr td{font-weight:bold;background:#fff5ee;color:#ff6b2b}.marge{background:#eafaf2;padding:16px;border-radius:8px;margin-top:20px;border:2px solid #2daa6b}.marge h2{color:#2daa6b;margin-top:0}.big{font-size:28px;font-weight:bold;color:#2daa6b}@media print{body{padding:10px}}</style></head><body>
   <h1>🥞 L'Escapade Gourmande</h1><p style="color:#9e8060">Récapitulatif — ${lbl}</p>
-  <h2>💶 Recettes</h2><table><tr><th>Date</th><th>Espèces</th><th>CB</th><th>Fond</th><th>Total</th></tr>
-  ${rec.map(r=>`<tr><td>${fmtDateFull(r.date)}</td><td>${r.esp.toFixed(2)} €</td><td>${r.cb.toFixed(2)} €</td><td>${r.fond.toFixed(2)} €</td><td><strong>${r.total.toFixed(2)} €</strong></td></tr>`).join('')}
-  <tr class="tr"><td>TOTAL</td><td>${rec.reduce((s,r)=>s+r.esp,0).toFixed(2)} €</td><td>${rec.reduce((s,r)=>s+r.cb,0).toFixed(2)} €</td><td>—</td><td>${c.caBrut.toFixed(2)} €</td></tr></table>
+  <h2>💶 Recettes</h2><table><tr><th>Date</th><th>Espèces</th><th>CB</th><th>Total</th></tr>
+  ${rec.map(r=>`<tr><td>${fmtDateFull(r.date)}</td><td>${r.esp.toFixed(2)} €</td><td>${r.cb.toFixed(2)} €</td><td><strong>${r.total.toFixed(2)} €</strong></td></tr>`).join('')}
+  <tr class="tr"><td>TOTAL</td><td>${rec.reduce((s,r)=>s+r.esp,0).toFixed(2)} €</td><td>${rec.reduce((s,r)=>s+r.cb,0).toFixed(2)} €</td><td>${c.caBrut.toFixed(2)} €</td></tr></table>
   <h2>🛒 Dépenses</h2><table><tr><th>Date</th><th>Description</th><th>Catégorie</th><th>Montant</th></tr>
   ${ach.map(a=>`<tr><td>${fmtDateFull(a.date)}</td><td>${a.desc}</td><td>${a.cat}</td><td>${a.montant.toFixed(2)} €</td></tr>`).join('')}
   <tr class="tr"><td colspan="3">TOTAL DÉPENSES</td><td>${c.depenses.toFixed(2)} €</td></tr></table>
   <div class="marge"><h2>💰 Marge nette réelle</h2>
   <p>CA Total : <strong>${c.caBrut.toFixed(2)} €</strong> (dont CB : ${c.totalCB.toFixed(2)} €)</p>
-  <p>− Dépenses : ${c.depenses.toFixed(2)} €</p><p>− SumUp ${data.config.tauxCB}% CB : ${c.fraisCB.toFixed(2)} €</p>
+  <p>− Dépenses : ${c.depenses.toFixed(2)} €</p>
+  <p>− SumUp ${data.config.tauxCB}% CB : ${c.fraisCB.toFixed(2)} €</p>
   <p>− URSSAF ${data.config.tauxURSSAF}% CB : ${c.urssaf.toFixed(2)} €</p>
-  <div class="big">${c.marge.toFixed(2)} €</div><p style="font-size:11px;color:#9e8060">Charges uniquement sur CA CB.</p></div>
+  <div class="big">${c.marge.toFixed(2)} €</div></div>
   <p style="margin-top:30px;font-size:11px;color:#9e8060">Généré le ${new Date().toLocaleDateString('fr-FR')} · L'Escapade Gourmande</p>
   </body></html>`;
   const w=window.open('','_blank');w.document.write(html);w.document.close();setTimeout(()=>w.print(),500);
 }
 
-// ===== CONFIG =====
+// CONFIG
 function applyConfig(){
   document.getElementById('cfg-cb').value=data.config.tauxCB;
   document.getElementById('cfg-urssaf').value=data.config.tauxURSSAF;
@@ -683,16 +726,16 @@ function importData(){document.getElementById('importInput').click();}
 function handleImport(e){
   const file=e.target.files[0];if(!file)return;
   const r=new FileReader();
-  r.onload=ev=>{try{data=JSON.parse(ev.target.result);saveLocal();applyConfig();renderAchats();renderRecettes();renderAnalyse();renderRecap();alert('✅ Données importées !');}catch{alert('Fichier invalide');}};
+  r.onload=ev=>{try{data=JSON.parse(ev.target.result);saveLocal();applyConfig();populateMonthFilters();renderAchats();renderRecettes();renderAnalyse();renderRecap();renderTreso();alert('✅ Données importées !');}catch{alert('Fichier invalide');}};
   r.readAsText(file);
 }
 
-// ===== HELPERS =====
+// HELPERS
 function fmt(v){return v.toFixed(2)+' €';}
 function set(id,v){const el=document.getElementById(id);if(el)el.textContent=v;}
 function fmtDate(s){if(!s)return'';const[y,m,d]=s.split('-');return`${d}/${m}/${y}`;}
 function fmtDateFull(s){if(!s)return'';return new Date(s+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'});}
-function catEmoji(c){return{matières:'🧀',gaz:'🔥',matériel:'🔧',emballage:'📦',autre:'📎'}[c]||'📎';}
+function catEmoji(c){return{matières:'🧀',toppings:'🍫',gaz:'🔥',matériel:'🔧',emballage:'📦',autre:'📎'}[c]||'📎';}
 function getWeekNum(d){
   const date=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));
   const dayNum=date.getUTCDay()||7;
