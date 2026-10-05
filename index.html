@@ -551,7 +551,9 @@ function calcMonth(y,m) {
   const fraisCB=totalCB*(data.config.tauxCB/100);
   const urssaf=totalCB*(data.config.tauxURSSAF/100);
   const marge=caBrut-depenses-fraisCB-urssaf;
-  return {caBrut,totalCB,depenses,fraisCB,urssaf,marge,rec,ach};
+  const joursT=rec.length;
+  const margeParJour=joursT>0?(marge/joursT):0;
+  return {caBrut,totalCB,depenses,fraisCB,urssaf,marge,joursT,margeParJour,rec,ach};
 }
 
 function renderAnalyse() {
@@ -560,7 +562,7 @@ function renderAnalyse() {
   const c=calcMonth(y,m);
   const pct=c.caBrut>0?(c.marge/c.caBrut*100).toFixed(1):0;
   set('a-cabr',fmt(c.caBrut));set('a-cacb',fmt(c.totalCB));set('a-dep',fmt(c.depenses));set('a-charges',fmt(c.fraisCB+c.urssaf));
-  set('a-marge',fmt(c.marge));set('a-marge-pct',pct+'% du CA total');
+  set('a-marge',fmt(c.marge));set('a-marge-pct',pct+'% du CA total · '+c.joursT+' jour'+(c.joursT>1?'s':'')+(c.joursT>0?' · ~'+c.margeParJour.toFixed(0)+'€/jour':''));
   document.getElementById('margeCard').className='marge-card'+(c.marge<0?' loss':'');
   set('b-cabr',c.caBrut.toFixed(2)+' €');set('b-dep',c.depenses.toFixed(2)+' €');
   set('b-fcb',c.fraisCB.toFixed(2)+' €');set('b-urssaf',c.urssaf.toFixed(2)+' €');
@@ -622,7 +624,7 @@ function renderRecap(){
       const marge=ca-dep-charges;
       return `<div class="day-row">
         <div class="day-row-header"><div class="day-row-date">${fmtDateFull(date)}</div><div class="day-row-total">${ca>0?'+'+ca.toFixed(2)+' €':'—'}</div></div>
-        <div class="day-row-detail">${dr.length?`💵 ${dr[0].esp.toFixed(2)}€ · 💳 ${dr[0].cb.toFixed(2)}€`:''}${da.length?` · 🛒 -${dep.toFixed(2)}€`:''}</div>
+        <div class="day-row-detail">${dr.length?`💵 ${dr[0].esp.toFixed(2)}€ · 💳 ${dr[0].cb.toFixed(2)}€`:''}${da.length?` · 🛒 -${dep.toFixed(2)}€`:''}${charges>0?` · 🧾 -${charges.toFixed(2)}€`:''}</div>
         ${(ca>0||dep>0)?`<div style="font-family:var(--mono);font-size:11px;margin-top:4px;color:${marge>=0?'var(--green)':'var(--red)'}">Marge ≈ ${marge.toFixed(2)} €</div>`:''}
       </div>`;
     }).join('');
@@ -655,11 +657,16 @@ function renderRecap(){
     el.innerHTML=months.reverse().map(({y,m})=>{
       const c=calcMonth(y,m);if(!c.rec.length&&!c.ach.length)return'';
       const label=new Date(y,m,1).toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
-      return `<div class="card" style="margin-bottom:10px"><div class="card-title">${label}</div>
+      return `<div class="card" style="margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <div class="card-title" style="margin-bottom:0">${label}</div>
+          <div style="font-size:11px;color:var(--muted);font-weight:700">${c.joursT} jour${c.joursT>1?'s':''}</div>
+        </div>
         <div class="breakdown-row"><div class="breakdown-label">CA Total</div><div class="breakdown-val" style="color:var(--orange)">${c.caBrut.toFixed(2)} €</div></div>
         <div class="breakdown-row"><div class="breakdown-label">Dépenses</div><div class="breakdown-val" style="color:var(--red)">-${c.depenses.toFixed(2)} €</div></div>
         <div class="breakdown-row"><div class="breakdown-label">SumUp + URSSAF</div><div class="breakdown-val" style="color:var(--red)">-${(c.fraisCB+c.urssaf).toFixed(2)} €</div></div>
         <div class="breakdown-row" style="font-weight:800"><div class="breakdown-label">Marge nette</div><div class="breakdown-val" style="color:${c.marge>=0?'var(--green)':'var(--red)'}">${c.marge.toFixed(2)} €</div></div>
+        ${c.joursT>0?`<div class="breakdown-row"><div class="breakdown-label">Marge moy./jour</div><div class="breakdown-val" style="color:var(--green)">~${c.margeParJour.toFixed(0)} €</div></div>`:''}
       </div>`;
     }).join('')||'<div class="empty">Aucune donnée</div>';
   }
